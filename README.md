@@ -163,7 +163,7 @@ Testing confirmed that the If node correctly directs execution to the appropriat
 
 <img width="720" height="704" alt="5848325605848453408" src="https://github.com/user-attachments/assets/49ef768b-3e11-4e89-8ec9-989eb6078b6b" />
 
-![Uploading 5848325605848453409.jpg…]()
+<img width="720" height="710" alt="5848325605848453409" src="https://github.com/user-attachments/assets/97a4de91-8eb0-42d3-9131-bd100c7e0e09" />
 
 ### Workflow Execution
 
