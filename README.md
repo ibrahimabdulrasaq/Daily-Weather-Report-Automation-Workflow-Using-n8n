@@ -1,177 +1,190 @@
-# Website Customer Inquiry Automation Using n8n
+# Daily Weather Report Automation Workflow Using n8n
 
 ## Project Overview
 
-The Website Customer Inquiry Automation is a workflow built with n8n to automate the handling of customer inquiries.
+The Daily Weather Report Automation is a workflow built with n8n to automate the retrieval of current weather information and deliver weather updates through Gmail.
 
-This project is another implementation of the customer inquiry automation previously built using Zapier and Make.com.
+The workflow uses OpenWeatherMap to retrieve current weather information and evaluates the temperature using conditional logic.
 
-The n8n version introduces a different approach to handling customer submissions, storing inquiry information, notifying the team, and routing customers based on their selected budget.
+Based on the temperature, the workflow follows one of two routes:
 
-This implementation uses the n8n Form Trigger to receive customer submissions, n8n Data Tables to store inquiry information, and Gmail to send team notifications and customer email responses.
+- **Below 20°C:** Sends an email notification with a cold-weather message.
+- **20°C or above:** Sends an alternative email notification.
 
-The workflow also separates the three customer budget categories into individual routing paths, with each category receiving its corresponding email response.
+The workflow is configured to run automatically every morning at **7:00 AM**.
 
-## Business Problem
+## Automation Need
 
-When customers submit inquiries, their information needs to be collected, stored, and reviewed by the appropriate team.
+Checking weather conditions manually every morning can become repetitive, especially when the information is needed before starting the day's activities.
 
-Handling these inquiries manually can make the process less efficient, particularly when different customer budgets require different responses.
+The need was to automate the retrieval of current weather information, evaluate the temperature and send an appropriate email notification every morning at 7:00 AM.
 
-This project demonstrates how n8n can automate the inquiry-handling process, notify the team when a new inquiry is received, store customer information, and send appropriate email responses based on budget categories.
+The automation should send different notifications depending on the temperature:
+
+- Below 20°C: Send a cold-weather notification with a reminder to dress warmly.
+- 20°C or above: Send an alternative notification indicating that the weather is relatively warm.
 
 ## Project Objectives
 
-- Automate customer inquiry handling using n8n.
-- Receive customer submissions through an n8n Form Trigger.
-- Process incoming customer information.
-- Store customer inquiry information in n8n Data Tables.
-- Notify the team when a customer inquiry is received.
-- Route inquiries into three separate budget categories.
-- Send personalised email responses based on the customer's selected budget.
+- Automate the retrieval of current weather information.
+- Integrate OpenWeatherMap with n8n.
+- Apply conditional logic based on temperature.
+- Send different email notifications depending on the temperature.
+- Schedule the workflow to run every morning at 7:00 AM.
 
 ## Tools and Technologies
 
 | Tool | Purpose |
 |---|---|
-| n8n | Building and managing the automation workflow |
-| n8n Form Trigger | Initiating the workflow when a customer submits the form |
-| n8n Data Tables | Storing customer inquiry information |
-| Gmail | Sending team notifications and customer email responses |
+| n8n | Workflow automation and conditional logic |
+| OpenWeatherMap | Retrieves current weather information |
+| Gmail | Delivers automated weather notifications |
 
-## Workflow Implementation
+## Workflow Architecture
 
-### Step 1: Configure the Form Trigger
-
-The n8n Form Trigger node was configured to initiate the workflow whenever a customer submits the inquiry form.
-
-Once a submission is received, the customer's information is passed to the subsequent workflow nodes for processing.
-
-### Step 2: Prepare Customer Information
-
-A Prepare Data node was added to process and prepare the incoming customer information for the subsequent workflow steps.
-
-### Step 3: Store Inquiry Information in n8n Data Tables
-
-The Insert into Data Table node was configured to store customer inquiry information in n8n Data Tables.
-
-This provides a central location for storing the submitted customer records.
-
-Unlike the previous Make.com implementation, which used Google Sheets, this version uses n8n's Data Tables for data storage.
-
-### Step 4: Extract the Customer's First Name
-
-An Extract First Name node was added to extract the customer's first name from the submitted information.
-
-This allows the extracted name to be used in the subsequent email communication.
-
-### Step 5: Send Team Notification
-
-A Gmail node was added to send an email notification to the team when a customer submits an inquiry.
-
-This keeps the team informed about incoming customer submissions.
-
-### Step 6: Introduce a Delay
-
-A Wait node was added after the team notification step.
-
-This introduces a delay before the workflow proceeds to the customer email response stage.
-
-The delay was included to avoid making the customer feel that a bot was responding immediately to their submission.
-
-### Step 7: Configure Budget-Based Routing
-
-A Switch node was added to evaluate the customer's selected budget and direct the inquiry into one of three separate routes.
-
-The three routing categories are:
-
-| Route | Budget Category | Customer Response |
-|---|---|---|
-| Route 1 | Below $500 | Dedicated email explaining that the current service offerings may not be suitable for the customer's budget |
-| Route 2 | $500–$1,000 | Email acknowledging the inquiry and confirming that the team will review the customer's requirements |
-| Route 3 | Above $1,000 | Email acknowledging the inquiry and confirming that the team will review the customer's requirements |
-
-Unlike the Make.com implementation, where the $500–$1,000 and Above $1,000 categories shared the same route and email response, this version handles all three budget categories separately.
-
-### Step 8: Configure Customer Email Responses
-
-Gmail nodes were added to the three Switch routes to send customer email responses.
-
-Each route has its own email response, ensuring that customers receive a message appropriate to their selected budget category.
-
-The extracted first name is available for personalising the customer email communication.
-
-### Step 9: Test and Publish the Workflow
-
-The workflow was rebuilt with the different nodes and routing conditions described above.
-
-## Workflow Structure
-
-The overall workflow follows this sequence:
+The workflow consists of five main nodes:
 
 ```text
-       n8n Form Trigger
-              |
-              v
-         Prepare Data
-              |
-              v
-    Insert into Data Table
-              |
-              v
-      Extract First Name
-              |
-              v
-    Team Notification Email
-              |
-              v
-             Wait
-              |
-              v
-           Switch
-              |
-        _____|_____
-       |     |     |
-       v     v     v
-    Below  $500-  Above
-    $500   $1,000 $1,000
-       |     |     |
-       v     v     v
-  Gmail Customer Email Responses
+Schedule Trigger
+       |
+       v
+ OpenWeatherMap
+  Current Weather
+       |
+       v
+ If Temperature < 20°C
+       |
+       +------------------+
+       |                  |
+      TRUE               FALSE
+       |                  |
+       v                  v
+ Gmail Notification  Gmail Notification
+ Below 20°C           20°C or Above
 ```
 
-## Key Differences from Previous Implementations
+## Step-by-Step Implementation
 
-This project is the third implementation of the Website Customer Inquiry Automation, following the Zapier and Make.com versions.
+### Step 1: Create a Workflow in n8n
 
-The n8n implementation introduces the following changes:
+I created a new workflow in n8n and named it:
 
-- **Form Trigger:** Uses the n8n Form Trigger to initiate the workflow when a customer submits an inquiry.
-- **Database Integration:** Uses n8n Data Tables instead of Google Sheets to store customer inquiry information.
-- **Team Notification:** Includes a Gmail notification to inform the team when a new inquiry is received.
-- **Separate Budget Routing:** Uses a Switch node to direct the three budget categories into individual routes.
-- **Customer Email Responses:** Each budget category has its own dedicated Gmail response node.
-- **Wait Node:** Introduces a delay before sending the customer email response.
+**Daily Weather Report Automation Workflow**
 
-## Key Learning Outcomes
+This workflow serves as the main environment for building and managing the automation.
 
-Through this project, I gained practical experience in:
+### Step 2: Configure the Schedule Trigger
 
-- Building workflow automations using n8n.
-- Using the n8n Form Trigger to initiate workflows.
-- Processing customer information using workflow nodes.
-- Using n8n Data Tables to store information.
-- Extracting customer information for email personalisation.
-- Implementing team email notifications with Gmail.
-- Using Wait nodes to introduce delays in workflows.
-- Configuring Switch nodes for multiple conditional routing paths.
-- Sending personalised email responses based on customer information.
-- Rebuilding the same business automation using different automation platforms.
+I added the Schedule Trigger node to initiate the workflow automatically.
+
+<img width="1366" height="721" alt="Schedule Trigger Node" src="https://github.com/user-attachments/assets/f8d69ce3-de69-4bb6-97a8-31c72a689197" />
+
+
+The trigger was configured to run every day at **7:00 AM**.
+
+This ensures that the workflow starts automatically each morning without requiring manual execution.
+
+### Step 3: Configure OpenWeatherMap
+
+I added the OpenWeatherMap node and selected the **Current Weather** operation.
+
+<img width="1366" height="721" alt="OpenWeatherMap Node" src="https://github.com/user-attachments/assets/aa92c652-367f-4d8a-ab1f-0e9df300200e" />
+
+This node retrieves current weather information, which is then passed to the next node for temperature evaluation.
+
+### Step 4: Configure the If Node
+
+After retrieving the weather information, I added an If node to evaluate the temperature.
+
+<img width="1366" height="721" alt="If Node" src="https://github.com/user-attachments/assets/1511eac8-5e7b-44cd-ad19-1826857658ed" />
+
+The condition checks whether the temperature is below 20°C.
+
+The If node creates two possible execution paths:
+
+**True Branch: Temperature Below 20°C**
+
+When the temperature is below 20°C, the workflow follows the True branch and proceeds to the corresponding Gmail node.
+
+**False Branch: Temperature 20°C or Above**
+
+When the temperature is not below 20°C, the workflow follows the False branch and proceeds to the second Gmail node.
+
+This covers temperatures of 20°C or above.
+
+### Step 5: Configure Gmail Notifications
+
+I added two Gmail nodes, with each node connected to one of the If node's output branches.
+
+Each Gmail node is configured to send a different weather notification depending on the temperature condition.
+
+**Gmail Notification 1: Temperature Below 20°C**
+
+This branch sends an email notification when the temperature is below 20°C.
+
+The message informs the recipient that the morning is chilly and reminds them to dress warmly.
+
+<img width="1366" height="721" alt="Temperature Below 20°C Gmail Node" src="https://github.com/user-attachments/assets/1483d441-caf9-4cee-a7c3-bb1aaaec6e12" />
+
+**Gmail Notification 2: Temperature 20°C or Above**
+
+This branch sends an alternative email notification when the temperature is 20°C or above.
+
+The message informs the recipient that the weather is relatively warm and encourages them to prepare for the day.
+
+<img width="1366" height="721" alt="Temperature 20°C or above 20°C Gmail Node" src="https://github.com/user-attachments/assets/9a49a969-1551-4eff-a13b-3336070330d3" />
+
+### Step 6: Test the Workflow
+
+After configuring the workflow, I tested both conditional branches to confirm that the correct Gmail notification was sent for each temperature condition.
+
+Both branches were tested successfully.
+
+<img width="1366" height="580" alt="True Branch Test Case (Kwara, NG)" src="https://github.com/user-attachments/assets/67823975-d78a-4bd8-b344-389a0824a805" />
+
+<img width="1366" height="576" alt="False Branch Test Case (Lagos, NG)" src="https://github.com/user-attachments/assets/782b7292-869f-421e-a582-cadd75bfdd4d" />
+
+## Testing and Validation
+
+The workflow was tested using the two temperature conditions.
+
+| Test Scenario | Expected Behaviour | Result |
+|---|---|---|
+| Temperature below 20°C | Sends the cold-weather email notification | Successful |
+| Temperature 20°C or above | Sends the alternative email notification | Successful |
+
+Testing confirmed that the If node correctly directs execution to the appropriate Gmail node based on the temperature condition.
+
+### Workflow Overview
+
+<img width="1366" height="577" alt="Workflow Screenshot" src="https://github.com/user-attachments/assets/cd8b20ef-6427-4db2-ac8a-d54cdf9c6412" />
+
+### Gmail Notifications
+
+<img width="480" height="1014" alt="Temperature Below 20°C Email Report" src="https://github.com/user-attachments/assets/2956d545-0c64-4e3c-8298-0555e5d04fdf" />
+
+<img width="480" height="1001" alt="Temperature 20°C or Above 20°C Email Report" src="https://github.com/user-attachments/assets/30acb063-8917-488e-9a5a-79da347b8aaa" />
+
+### Workflow Execution
+
+<img width="304" height="438" alt="Executions" src="https://github.com/user-attachments/assets/5177be7e-0970-4550-99cd-7015ba019022" />
+
+## Key Concepts Learned
+
+Working on this project provided practical experience with:
+
+- Building scheduled workflows in n8n.
+- Integrating OpenWeatherMap into an automation workflow.
+- Retrieving current weather information.
+- Implementing conditional logic using the If node.
+- Creating separate execution branches.
+- Integrating Gmail for automated email notifications.
+- Testing and validating workflow execution.
 
 ## Conclusion
 
-The Website Customer Inquiry Automation using n8n demonstrates another approach to solving the same business problem through workflow automation.
+The Daily Weather Report Automation demonstrates how n8n can be used to retrieve current weather information, apply conditional logic and deliver automated email notifications.
 
-By introducing n8n Data Tables, team notifications, a Wait node, and separate budget-based routing, this implementation differs from the earlier versions built with Zapier and Make.com.
+Rebuilding this automation in n8n after implementing similar versions with Zapier and Make.com provided an opportunity to explore another workflow automation platform and understand how different tools can achieve the same automation objective.
 
-Building the same automation across three platforms has provided an opportunity to explore different tools, understand their capabilities, and develop different approaches to solving real business problems.
+The project also reinforced the importance of testing each execution path to ensure that an automation behaves as expected.
