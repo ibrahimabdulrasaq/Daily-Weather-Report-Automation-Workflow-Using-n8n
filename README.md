@@ -161,9 +161,9 @@ Testing confirmed that the If node correctly directs execution to the appropriat
 
 ### Gmail Notifications
 
-<img width="480" height="1014" alt="Temperature Below 20°C Email Report" src="https://github.com/user-attachments/assets/2956d545-0c64-4e3c-8298-0555e5d04fdf" />
+<img width="720" height="704" alt="5848325605848453408" src="https://github.com/user-attachments/assets/49ef768b-3e11-4e89-8ec9-989eb6078b6b" />
 
-<img width="480" height="1001" alt="Temperature 20°C or Above 20°C Email Report" src="https://github.com/user-attachments/assets/30acb063-8917-488e-9a5a-79da347b8aaa" />
+![Uploading 5848325605848453409.jpg…]()
 
 ### Workflow Execution
 
